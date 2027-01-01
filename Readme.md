@@ -21,29 +21,48 @@ use since you have to dig through all the files to find what you need.
 This project works to solve all of those problems by providing a
 simple CLI command that can generate a file with a single line.
 
-`git ignore generate C C++ > .gitignore`
+## Usage
 
-You can see all available options for the `generate` command with the
-`list` command.
+After installing, run `git ignore update` to download the
+[GitHub templates](https://github.com/github/gitignore) before your first
+`list` or `generate`. Both commands then work offline. Run `update` again
+when you want to refresh the templates.
 
-`git ignore list`
+```sh
+git ignore update
+git ignore list
+git ignore generate C C++
+```
+
+Use the exact names from `list`, including capitalization. The last command
+prints the combined rules for C and C++ so you can review them.
+
+To create a new `.gitignore` in a POSIX shell, capture the output first.
+This keeps error messages out of the file if generation fails. The
+`set -C` in the subshell prevents overwriting an existing file.
+
+```sh
+rules=$(git ignore generate C C++) &&
+  (set -C; printf '%s\n' "$rules" > .gitignore)
+```
+
+If you already have a `.gitignore`, copy the rules you need from the preview.
 
 ## Install
 
-Installation should be pretty straight forward. Just head on over to
-the [releases page](https://github.com/durandj/git-ignore/releases)
-and download the latest version for your desired platform, mark it
-as executable (if on a Unix type system) and put it somewhere on your
-`PATH`.
+Download the archive for your platform and `checksums.txt` from the
+[releases page](https://github.com/durandj/git-ignore/releases).
+For example, on Linux x86-64, run these commands in a fresh directory
+containing both downloads from [v1.5.0](https://github.com/durandj/git-ignore/releases/tag/v1.5.0).
 
-For example, if I wanted to install version `latest` (this isn't a
-real version) for 64 bit Linux I would do:
+```sh
+archive=git-ignore_Linux_x86_64.tar.gz
+grep -F "  $archive" checksums.txt | sha256sum -c - &&
+  tar -xzf "$archive" git-ignore
+```
 
-```
-wget https://github.com/durandj/git-ignore/releases/download/vLatest/git-ignore_vLatest_linux_amd64
-chmod +x git-ignore_vLatest_linux_amd64
-sudo mv git-ignore_vLatest_linux_amd64 /usr/local/bin
-```
+Put the extracted `git-ignore` executable on your `PATH` and run
+`git ignore -h` to check that Git can find it.
 
 ## Developing
 
@@ -51,8 +70,7 @@ Make sure you first install the following dependencies:
 
 ### Dependencies
 
- * Golang 1.18+
- * [Ginkgo](http://onsi.github.io/ginkgo/)
+ * Go 1.24+
  * [GolangCI-Lint](https://github.com/golangci/golangci-lint)
  * [Taskfile](https://taskfile.dev)
  * [pre-commit](http://pre-commit.com/)
